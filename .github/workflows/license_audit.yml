@@ -9,13 +9,17 @@ jobs:
   run_scancode_toolkit:
     name: Get inventory of licenses used in project
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/oracledevrel/scancode-toolkit:v21.3.31
     steps:
       - name: 'Checkout repo'
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Scancode-toolkit
+        run: python -m pip install --upgrade scancode-toolkit
       - name: Run Scancode-toolkit
         run: |
           scancode -l --ignore licenses.json --ignore .github/**/* --ignore license_policy.yml --license-policy license_policy.yml --only-findings --summary --json-pp licenses.json *

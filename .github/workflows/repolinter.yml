@@ -9,17 +9,21 @@ jobs:
   run_repolinter:
     name: Run Repolinter on pull request
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/oracledevrel/repolinter:v0.11.1
     steps:
       - name: 'Checkout repo'
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Repolinter
+        run: npm install --global repolinter
       - name: Run Repolinter
         run: |
           set +e
-          bundle exec /app/bin/repolinter.js lint --format json --rulesetFile repolinter.json . > repolinter_results.json
+          repolinter lint --format json --rulesetFile repolinter.json . > repolinter_results.json
           echo "\n\nHere is the repolinter_results.json:\n"
           echo $(cat repolinter_results.json)
           exit 0
